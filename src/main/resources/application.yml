@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: shooter
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            logger-level: full
+            connect-timeout: 5000
+            read-timeout: 10000
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Configuración de Shooter
+# ──────────────────────────────────────────────────────────────────────────────
+shooter:
+
+  # URL base del servidor bajo prueba.
+  # Se extrae automáticamente del primer bloque "servers:" del openapi.yaml.
+  # Puedes sobreescribirla con variable de entorno:
+  #   SHOOTER_TARGET_BASE_URL=http://mi-servidor:8080
+  target:
+    base-url: http://localhost:8080   # primer server del openapi.yaml
+
+  # Timeouts de Feign (en milisegundos)
+  feign:
+    connect-timeout-ms: 5000
+    read-timeout-ms: 10000
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Logging
+# ──────────────────────────────────────────────────────────────────────────────
+logging:
+  level:
+    com.shooter: INFO
+    # Activa el logging FULL de Feign (request + response headers + body)
+    com.shooter.client: DEBUG
+    feign: DEBUG

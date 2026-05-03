@@ -1,0 +1,347 @@
+openapi: 3.0.3
+info:
+  title: API de Gestión de Clientes
+  description: API de ejemplo para demostrar las capacidades de Shooter - Acceptance Test Framework
+  version: 1.0.0
+  contact:
+    name: Shooter Framework
+    email: shooter@example.com
+
+servers:
+  - url: http://localhost:8080
+    description: Servidor local de desarrollo
+  - url: http://api.staging.example.com
+    description: Servidor de staging
+
+tags:
+  - name: clientes
+    description: Operaciones sobre clientes
+
+paths:
+  /v1/clientes:
+    post:
+      tags:
+        - clientes
+      operationId: crearCliente
+      summary: Crear un nuevo cliente
+      description: Crea un nuevo cliente con los datos básicos proporcionados
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClienteRequest'
+            examples:
+              clienteBasico:
+                summary: Cliente con datos básicos
+                value:
+                  nombre: "Juan"
+                  apellidos: "García López"
+                  email: "juan.garcia@example.com"
+                  telefono: "+34612345678"
+                  fechaNacimiento: "1985-06-15"
+              clienteCompleto:
+                summary: Cliente con todos los datos
+                value:
+                  nombre: "María"
+                  apellidos: "Martínez Sánchez"
+                  email: "maria.martinez@example.com"
+                  telefono: "+34698765432"
+                  fechaNacimiento: "1990-03-22"
+      responses:
+        '201':
+          description: Cliente creado correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClienteResponse'
+              examples:
+                clienteCreado:
+                  value:
+                    id: "c1a2b3c4-d5e6-7890-abcd-ef1234567890"
+                    nombre: "Juan"
+                    apellidos: "García López"
+                    email: "juan.garcia@example.com"
+                    telefono: "+34612345678"
+                    fechaNacimiento: "1985-06-15"
+                    estado: "ACTIVO"
+                    fechaAlta: "2026-01-15T10:30:00Z"
+        '400':
+          description: Datos de entrada inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                emailInvalido:
+                  value:
+                    codigo: "VALIDATION_ERROR"
+                    mensaje: "El formato del email no es válido"
+                    campo: "email"
+        '409':
+          description: El cliente ya existe (email duplicado)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                emailDuplicado:
+                  value:
+                    codigo: "CONFLICT"
+                    mensaje: "Ya existe un cliente con el email proporcionado"
+                    campo: "email"
+
+  /v1/clientes/{id}:
+    put:
+      tags:
+        - clientes
+      operationId: modificarCliente
+      summary: Modificar datos de un cliente
+      description: Actualiza los datos de un cliente existente identificado por su ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador único del cliente
+          schema:
+            type: string
+            format: uuid
+          example: "c1a2b3c4-d5e6-7890-abcd-ef1234567890"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClienteUpdateRequest'
+            examples:
+              actualizarTelefono:
+                summary: Actualizar solo el teléfono
+                value:
+                  telefono: "+34699999999"
+              actualizarDatosCompletos:
+                summary: Actualizar varios campos
+                value:
+                  nombre: "Juan Antonio"
+                  apellidos: "García López"
+                  telefono: "+34699999999"
+      responses:
+        '200':
+          description: Cliente actualizado correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClienteResponse'
+              examples:
+                clienteActualizado:
+                  value:
+                    id: "c1a2b3c4-d5e6-7890-abcd-ef1234567890"
+                    nombre: "Juan Antonio"
+                    apellidos: "García López"
+                    email: "juan.garcia@example.com"
+                    telefono: "+34699999999"
+                    fechaNacimiento: "1985-06-15"
+                    estado: "ACTIVO"
+                    fechaAlta: "2026-01-15T10:30:00Z"
+        '400':
+          description: Datos de entrada inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Cliente no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                clienteNoEncontrado:
+                  value:
+                    codigo: "NOT_FOUND"
+                    mensaje: "No se encontró ningún cliente con el ID proporcionado"
+                    campo: "id"
+
+    delete:
+      tags:
+        - clientes
+      operationId: darDeBajaCliente
+      summary: Dar de baja un cliente
+      description: Realiza la baja lógica de un cliente. El cliente queda en estado INACTIVO
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador único del cliente
+          schema:
+            type: string
+            format: uuid
+          example: "c1a2b3c4-d5e6-7890-abcd-ef1234567890"
+        - name: motivo
+          in: query
+          required: false
+          description: Motivo de la baja del cliente
+          schema:
+            type: string
+            maxLength: 255
+          example: "Solicitud del cliente"
+      responses:
+        '200':
+          description: Cliente dado de baja correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BajaResponse'
+              examples:
+                bajaProcesada:
+                  value:
+                    id: "c1a2b3c4-d5e6-7890-abcd-ef1234567890"
+                    estado: "INACTIVO"
+                    fechaBaja: "2026-01-20T14:00:00Z"
+                    motivo: "Solicitud del cliente"
+        '404':
+          description: Cliente no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: El cliente ya está dado de baja
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                yaInactivo:
+                  value:
+                    codigo: "CONFLICT"
+                    mensaje: "El cliente ya se encuentra en estado INACTIVO"
+                    campo: "estado"
+
+components:
+  schemas:
+    ClienteRequest:
+      type: object
+      required:
+        - nombre
+        - apellidos
+        - email
+      properties:
+        nombre:
+          type: string
+          minLength: 2
+          maxLength: 100
+          description: Nombre del cliente
+          example: "Juan"
+        apellidos:
+          type: string
+          minLength: 2
+          maxLength: 200
+          description: Apellidos del cliente
+          example: "García López"
+        email:
+          type: string
+          format: email
+          description: Email del cliente (debe ser único)
+          example: "juan.garcia@example.com"
+        telefono:
+          type: string
+          pattern: '^\+?[0-9\s\-]{7,20}$'
+          description: Teléfono de contacto
+          example: "+34612345678"
+        fechaNacimiento:
+          type: string
+          format: date
+          description: Fecha de nacimiento en formato ISO 8601
+          example: "1985-06-15"
+
+    ClienteUpdateRequest:
+      type: object
+      properties:
+        nombre:
+          type: string
+          minLength: 2
+          maxLength: 100
+          description: Nombre del cliente
+          example: "Juan Antonio"
+        apellidos:
+          type: string
+          minLength: 2
+          maxLength: 200
+          description: Apellidos del cliente
+          example: "García López"
+        telefono:
+          type: string
+          pattern: '^\+?[0-9\s\-]{7,20}$'
+          description: Teléfono de contacto
+          example: "+34699999999"
+        fechaNacimiento:
+          type: string
+          format: date
+          description: Fecha de nacimiento en formato ISO 8601
+          example: "1985-06-15"
+
+    ClienteResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Identificador único del cliente
+          example: "c1a2b3c4-d5e6-7890-abcd-ef1234567890"
+        nombre:
+          type: string
+          example: "Juan"
+        apellidos:
+          type: string
+          example: "García López"
+        email:
+          type: string
+          format: email
+          example: "juan.garcia@example.com"
+        telefono:
+          type: string
+          example: "+34612345678"
+        fechaNacimiento:
+          type: string
+          format: date
+          example: "1985-06-15"
+        estado:
+          type: string
+          enum: [ACTIVO, INACTIVO]
+          example: "ACTIVO"
+        fechaAlta:
+          type: string
+          format: date-time
+          example: "2026-01-15T10:30:00Z"
+
+    BajaResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "c1a2b3c4-d5e6-7890-abcd-ef1234567890"
+        estado:
+          type: string
+          enum: [INACTIVO]
+          example: "INACTIVO"
+        fechaBaja:
+          type: string
+          format: date-time
+          example: "2026-01-20T14:00:00Z"
+        motivo:
+          type: string
+          example: "Solicitud del cliente"
+
+    ErrorResponse:
+      type: object
+      properties:
+        codigo:
+          type: string
+          example: "VALIDATION_ERROR"
+        mensaje:
+          type: string
+          example: "El formato del email no es válido"
+        campo:
+          type: string
+          example: "email"

@@ -1,0 +1,16 @@
+# Perfil de test: sobreescribe la URL base para ejecutar contra un servidor específico.
+# Este fichero se activa con @ActiveProfiles("test") en CucumberSpringConfig.
+#
+# Para cambiar el servidor bajo prueba en CI/CD:
+#   SHOOTER_TARGET_BASE_URL=http://api.staging.example.com mvn verify
+
+shooter:
+  target:
+    # URL del servidor bajo prueba durante los acceptance tests.
+    # Modifica este valor para apuntar a tu aplicación destino.
+    base-url: ${SHOOTER_TARGET_BASE_URL:http://localhost:8080}
+
+logging:
+  level:
+    com.shooter: DEBUG
+    feign: DEBUG
